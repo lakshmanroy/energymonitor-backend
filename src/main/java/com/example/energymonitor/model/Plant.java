@@ -36,6 +36,21 @@ public class Plant {
     @Column(nullable = false)
     private Double alertThresholdPercent;
 
+    private java.time.LocalDate commissioningDate;
+
+    @jakarta.validation.constraints.DecimalMin("-90") @jakarta.validation.constraints.DecimalMax("90")
+    private Double latitude;
+
+    @jakarta.validation.constraints.DecimalMin("-180") @jakarta.validation.constraints.DecimalMax("180")
+    private Double longitude;
+
+    public java.time.LocalDate getCommissioningDate() { return commissioningDate; }
+    public void setCommissioningDate(java.time.LocalDate d) { this.commissioningDate = d; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double v) { this.latitude = v; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double v) { this.longitude = v; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }

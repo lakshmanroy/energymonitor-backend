@@ -2,5 +2,9 @@ package com.example.energymonitor.model;
 
 public enum EnergyType {
     SOLAR,
-    WIND
+    WIND,
+    HYDRO,
+    BIOMASS,
+    GEOTHERMAL,
+    OTHER
 }

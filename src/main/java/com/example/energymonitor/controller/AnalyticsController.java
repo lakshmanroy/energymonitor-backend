@@ -81,6 +81,31 @@ public class AnalyticsController {
                 rows.stream().filter(GenerationResponse::alert).count(), periods, ranking);
     }
 
+    public record PlantStats(double actual, double forecast, Double performance, Double utilization,
+                             long alerts, String health) {}
+
+    // Last 30 days. Health compares the shortfall against forecast with the plant's alert threshold.
+    @GetMapping("/plants/{id}")
+    public PlantStats plant(@PathVariable Long id) {
+        Plant p = plantService.getById(id);
+        LocalDate today = LocalDate.now();
+        List<GenerationResponse> rows = generationService.getByPlant(id).stream()
+                .filter(r -> !r.recordDate().isBefore(today.minusDays(29)) && !r.recordDate().isAfter(today))
+                .toList();
+        double actual = rows.stream().mapToDouble(GenerationResponse::actualMwh).sum();
+        double forecast = rows.stream().mapToDouble(GenerationResponse::forecastMwh).sum();
+        Double performance = percent(actual, forecast);
+        String health = "NO DATA";
+        if (performance != null) {
+            double shortfall = 100 - performance;
+            double limit = p.getAlertThresholdPercent();
+            health = shortfall <= limit ? "HEALTHY" : shortfall <= 2 * limit ? "WARNING" : "CRITICAL";
+        }
+        return new PlantStats(round(actual), round(forecast), performance,
+                percent(actual, p.getCapacityMw() * 24 * rows.size()),
+                rows.stream().filter(GenerationResponse::alert).count(), health);
+    }
+
     private static LocalDate bucket(LocalDate d, String range) {
         return switch (range) {
             case "weekly" -> d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));

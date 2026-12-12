@@ -33,6 +33,9 @@ public class PlantService {
     public Plant update(Long id, Plant data) {
         Plant plant = getById(id);
         plant.setName(data.getName());
+        plant.setCommissioningDate(data.getCommissioningDate());
+        plant.setLatitude(data.getLatitude());
+        plant.setLongitude(data.getLongitude());
         plant.setType(data.getType());
         plant.setLocation(data.getLocation());
         plant.setCapacityMw(data.getCapacityMw());
